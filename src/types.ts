@@ -197,6 +197,11 @@ interface CampAttributes extends ClubspotAttributes {
   public?: boolean;
   pending?: boolean;
   registration_closed?: boolean;
+  /**
+   * Whether the camp takes registrations. `scheduled` takes them only within its `RuleEngine` rules' windows. A camp
+   * from before Clubspot had it has none, and `registration_closed` says instead.
+   */
+  registration_status?: "open" | "closed" | "scheduled";
   hide_spots_left?: boolean | null;
 
   waitlist_accepted_logic?: boolean;
@@ -1097,6 +1102,33 @@ interface InvoiceMembershipAttributes extends ArchiveAttributes {
   paymentIntentObject?: PaymentIntent;
 }
 
+interface RuleEngineAttributes extends ClubspotAttributes {
+  /**
+   * Such as `camp_registration_scheduled`, a camp's registration window. Group classes, regattas and courses keep
+   * their rules here too, with fields of their own.
+   */
+  type: string;
+  name?: string;
+  /** The camp-wide window, which a class with no rule of its own follows. */
+  default?: boolean;
+  startDate?: Date;
+  /** For the camp-wide window, the camp's entry deadline. */
+  endDate?: Date;
+  campObject?: Camp;
+  /** The classes a rule that isn't the default one holds the window for. */
+  campClassObjects?: CampClass[];
+  archived_at?: Date;
+}
+
+/** A rule a club sets in Clubspot, such as when a camp, or some of its classes, takes registrations. */
+export class RuleEngine extends ClubspotObject<RuleEngineAttributes> {
+  static objectClass = "rule_engine";
+
+  constructor(attributes: RuleEngineAttributes) {
+    super(RuleEngine.objectClass, attributes);
+  }
+}
+
 /** A membership-dues invoice, separate from camp/event registration billing. */
 export class InvoiceMembership extends ClubspotObject<InvoiceMembershipAttributes> {
   static objectClass = "invoices_membership";
@@ -1153,4 +1185,5 @@ register(
   Payout,
   Vendor,
   InvoiceMembership,
+  RuleEngine,
 );

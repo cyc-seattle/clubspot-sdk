@@ -15,6 +15,7 @@ import {
   Participant,
   Registration,
   RegistrationCampSession,
+  RuleEngine,
   UserClub,
 } from "../types.js";
 
@@ -59,6 +60,14 @@ export interface CapOptions {
   cap: number;
   /** Without a session, the cap covers the class across the whole camp. */
   session?: CampSession;
+}
+
+export interface RegistrationRuleOptions {
+  startDate?: Date;
+  endDate?: Date;
+  /** The classes it holds the window for. Without them, it's the camp's default rule. */
+  classes?: CampClass[];
+  archived?: boolean;
 }
 
 export interface Entry {
@@ -137,7 +146,14 @@ export class FakeClubspot {
   public async camp(
     club: Club,
     name: string,
-    options: { startDate?: Date; endDate?: Date; archived?: boolean } = {},
+    options: {
+      startDate?: Date;
+      endDate?: Date;
+      archived?: boolean;
+      public?: boolean;
+      registration_closed?: boolean;
+      registration_status?: "open" | "closed" | "scheduled";
+    } = {},
   ): Promise<Camp> {
     return this.save(build(Camp, { clubObject: club, name: this.named(name), ...options }));
   }
@@ -169,6 +185,23 @@ export class FakeClubspot {
       await this.save(campClass);
     }
     return campClass;
+  }
+
+  /** A window when `camp`, or some of its classes, takes registrations, as a scheduled camp has. */
+  public async registrationRule(camp: Camp, options: RegistrationRuleOptions = {}): Promise<RuleEngine> {
+    const { classes, ...rest } = options;
+    const isDefault = classes === undefined || classes.length === 0;
+    return this.save(
+      build(RuleEngine, {
+        clubObject: camp.get("clubObject"),
+        campObject: camp,
+        type: "camp_registration_scheduled",
+        default: isDefault ? true : undefined,
+        name: isDefault ? "Default rule" : undefined,
+        campClassObjects: classes,
+        ...rest,
+      }),
+    );
   }
 
   public async customField(camp: Camp, name: string, type = "text"): Promise<CustomField> {
