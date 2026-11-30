@@ -48,6 +48,9 @@ const classes = {
     archived,
     chartOfAccounts: pointer("chartOfAccounts"),
     customFieldsArray: array,
+    public: boolean,
+    registration_closed: boolean,
+    registration_status: string,
   },
   campSessions: {
     clubObject: pointer("clubs"),
@@ -63,6 +66,17 @@ const classes = {
     campObject: pointer("camps"),
     name: string,
     entryCapsArray: array,
+  },
+  rule_engine: {
+    clubObject: pointer("clubs"),
+    campObject: pointer("camps"),
+    campClassObjects: array,
+    type: string,
+    name: string,
+    default: boolean,
+    startDate: date,
+    endDate: date,
+    archived,
   },
   entryCaps: {
     campClassObject: pointer("campClasses"),

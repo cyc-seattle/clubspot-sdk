@@ -1,5 +1,15 @@
 import { LoggedQuery } from "./parse.js";
-import { Camp, Club, Contract, Payout, QboSyncEvent, Registration, SesEmailSuppression, Transaction } from "./types.js";
+import {
+  Camp,
+  Club,
+  Contract,
+  Payout,
+  QboSyncEvent,
+  Registration,
+  RuleEngine,
+  SesEmailSuppression,
+  Transaction,
+} from "./types.js";
 
 /**
  * Returns a query that is similar to that used on the Camps->Entries page of the Clubspot dashboard.
@@ -99,4 +109,17 @@ export function queryQboSyncEvents(club: Club): LoggedQuery<QboSyncEvent> {
  */
 export function queryPayouts(club: Club): LoggedQuery<Payout> {
   return new LoggedQuery(Payout).equalTo("clubObject", club).notEqualTo("archived", true).addDescending("arrivalDate");
+}
+
+/**
+ * Returns a query for a club's camp registration windows that aren't archived: each scheduled camp's default rule,
+ * and the rules for some of its classes, with those classes.
+ */
+export function queryCampRegistrationRules(club: Club): LoggedQuery<RuleEngine> {
+  return new LoggedQuery(RuleEngine)
+    .equalTo("clubObject", club)
+    .equalTo("type", "camp_registration_scheduled")
+    .equalTo("archived", false)
+    .include("campClassObjects")
+    .ascending("createdAt");
 }
